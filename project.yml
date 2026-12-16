@@ -1,0 +1,22 @@
+name: AirPlayReceiver
+options:
+  bundleIdPrefix: org.openairplay
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: '15.0'
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1'
+targets:
+  AirPlayReceiver:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Core
+    info:
+      path: App/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.openairplay.receiver
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
