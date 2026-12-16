@@ -1,0 +1,17 @@
+name: iOS V0.1 compile check
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/airplay-receiver-v0.1
+jobs:
+  compile:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Compile for iOS device
+        run: xcodebuild -project AirPlayReceiver.xcodeproj -scheme AirPlayReceiver -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
