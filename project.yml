@@ -19,3 +19,13 @@ targets:
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Discover and receive AirPlay streams on your local network."
         INFOPLIST_KEY_NSBonjourServices: "_airplay._tcp _raop._tcp"
         CODE_SIGNING_ALLOWED: NO
+  AirPlayReceiverTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: AirPlayReceiver
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
