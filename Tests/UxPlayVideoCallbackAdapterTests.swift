@@ -12,11 +12,11 @@ final class UxPlayVideoCallbackAdapterTests: XCTestCase {
     func testRejectsUnsupportedHEVCBeforeDispatch() {
         let adapter = UxPlayVideoCallbackAdapter(pipeline: AirPlayVideoPipeline())
         let bytes: [UInt8] = [0, 0, 0, 1, 0x65, 0x88]
-        bytes.withUnsafeBufferPointer { buffer in
-            XCTAssertThrowsError(try adapter.receive(data: buffer.baseAddress,
-                                                      length: buffer.count,
-                                                      isH265: true,
-                                                      localNTPNanoseconds: 0))
-        }
+        XCTAssertThrowsError(try bytes.withUnsafeBufferPointer { buffer in
+            try adapter.receive(data: buffer.baseAddress,
+                                length: buffer.count,
+                                isH265: true,
+                                localNTPNanoseconds: 0)
+        })
     }
 }
