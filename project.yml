@@ -1,0 +1,31 @@
+name: AirPlayReceiver
+options:
+  bundleIdPrefix: com.phainguyen
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+targets:
+  AirPlayReceiver:
+    type: application
+    platform: iOS
+    sources: [AirPlayReceiver]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phainguyen.airplayreceiver
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Discover and receive AirPlay streams on your local network."
+        INFOPLIST_KEY_NSBonjourServices: "_airplay._tcp _raop._tcp"
+        CODE_SIGNING_ALLOWED: NO
+  AirPlayReceiverTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: AirPlayReceiver
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
