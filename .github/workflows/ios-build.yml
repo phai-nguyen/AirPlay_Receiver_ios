@@ -1,0 +1,38 @@
+name: iOS build
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build simulator
+        run: xcodebuild -project AirPlayReceiver.xcodeproj -scheme AirPlayReceiver -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Build iOS device (unsigned)
+        run: xcodebuild -project AirPlayReceiver.xcodeproj -scheme AirPlayReceiver -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Select available iPhone simulator
+        shell: bash
+        run: |
+          SIMULATOR_UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[v["udid"] for devices in d.values() for v in devices if v["name"].startswith("iPhone") and v["state"] in ("Shutdown","Booted")]; print(a[0] if a else "")')
+          if [ -z "$SIMULATOR_UDID" ]; then
+            echo "No available iPhone simulator" >&2
+            exit 1
+          fi
+          echo "SIMULATOR_UDID=$SIMULATOR_UDID" >> "$GITHUB_ENV"
+      - name: Run H264 unit tests on simulator
+        run: |
+          xcodebuild test -project AirPlayReceiver.xcodeproj -scheme AirPlayReceiver -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" CODE_SIGNING_ALLOWED=NO -resultBundlePath "$RUNNER_TEMP/H264Tests.xcresult"
+      - name: Upload XCTest results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h264-xctest-results
+          path: ${{ runner.temp }}/H264Tests.xcresult
+          if-no-files-found: ignore
